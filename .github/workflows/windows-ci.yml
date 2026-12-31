@@ -28,6 +28,14 @@ jobs:
           Write-Host "Git object format: $format"
           if ($format -ne "sha256") { throw "Expected SHA-256 Git object format." }
 
+      - name: Install native build dependencies
+        shell: pwsh
+        run: |
+          choco install llvm cmake --yes --no-progress
+          $llvmBin = "C:\Program Files\LLVM\bin"
+          Add-Content -Path $env:GITHUB_PATH -Value $llvmBin
+          Add-Content -Path $env:GITHUB_ENV -Value "LIBCLANG_PATH=$llvmBin"
+
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
