@@ -1,0 +1,298 @@
+export component MainWindow inherits Window {
+    title: "Persian Live Caption";
+    width: 540px;
+    height: 720px;
+    min-width: 540px;
+    max-width: 540px;
+    min-height: 720px;
+    max-height: 720px;
+
+    no-frame: true;
+    always-on-top: true;
+    background: #00000000;
+    default-font-family: "Segoe UI";
+    default-font-size: 14px;
+
+    property <bool> paused: false;
+    property <bool> show-source: true;
+
+    Rectangle {
+        x: 8px;
+        y: 8px;
+        width: parent.width - 16px;
+        height: parent.height - 16px;
+        border-radius: 28px;
+        border-width: 1px;
+        border-color: #a9b8ff24;
+        background: @linear-gradient(145deg, #14192cf5 0%, #0b1020f7 48%, #080b16f8 100%);
+
+        // Header
+        Text {
+            x: 28px;
+            y: 24px;
+            text: "PERSIAN LIVE CAPTION";
+            color: #e9eaff;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+        }
+
+        Text {
+            x: 28px;
+            y: 45px;
+            text: "LOCAL • ENGLISH TO FARSI";
+            color: #8993b4;
+            font-size: 10px;
+            letter-spacing: 1.2px;
+        }
+
+        Rectangle {
+            x: parent.width - 100px;
+            y: 22px;
+            width: 34px;
+            height: 34px;
+            border-radius: 17px;
+            background: #ffffff0b;
+            border-width: 1px;
+            border-color: #ffffff16;
+
+            Text {
+                width: parent.width;
+                height: parent.height;
+                text: "×";
+                color: #dce1ff;
+                font-size: 22px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                clicked => { root.close(); }
+            }
+        }
+
+        Rectangle {
+            x: parent.width - 56px;
+            y: 22px;
+            width: 34px;
+            height: 34px;
+            border-radius: 17px;
+            background: root.paused ? #795eea35 : #61d9c526;
+            border-width: 1px;
+            border-color: root.paused ? #a890ff55 : #79e8d655;
+
+            Text {
+                width: parent.width;
+                height: parent.height;
+                text: root.paused ? "▶" : "Ⅱ";
+                color: #f0edff;
+                font-size: 13px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                clicked => { root.paused = !root.paused; }
+            }
+        }
+
+        // Status label
+        Rectangle {
+            x: (parent.width - 196px) / 2;
+            y: 92px;
+            width: 196px;
+            height: 28px;
+            border-radius: 14px;
+            background: root.paused ? #9b8cff12 : #70e6d512;
+            border-width: 1px;
+            border-color: root.paused ? #a994ff35 : #78e8d632;
+
+            Rectangle {
+                x: 12px;
+                y: 10px;
+                width: 7px;
+                height: 7px;
+                border-radius: 4px;
+                background: root.paused ? #a99bff : #71e4c8;
+            }
+
+            Text {
+                x: 28px;
+                y: 0px;
+                width: parent.width - 38px;
+                height: parent.height;
+                text: root.paused ? "نمایش متوقف شده" : "نمونه‌ی اولیه آماده است";
+                color: #d5dcfa;
+                font-size: 11px;
+                vertical-alignment: center;
+                horizontal-alignment: center;
+            }
+        }
+
+        // Sphere glow
+        Rectangle {
+            x: (parent.width - 300px) / 2;
+            y: 126px;
+            width: 300px;
+            height: 276px;
+            border-radius: 150px;
+            background: @radial-gradient(circle 148px at 150px 138px, #7659ff3d 0%, #4269ff20 52%, #080b1600 100%);
+        }
+
+        // Outer ring
+        Rectangle {
+            x: (parent.width - 242px) / 2;
+            y: 147px;
+            width: 242px;
+            height: 242px;
+            border-radius: 121px;
+            background: #00000000;
+            border-width: 1px;
+            border-color: #a8a2ff40;
+        }
+
+        // Main sphere
+        Rectangle {
+            x: (parent.width - 204px) / 2;
+            y: 166px;
+            width: 204px;
+            height: 204px;
+            border-radius: 102px;
+            background: root.paused
+                ? @radial-gradient(circle 128px at 68px 54px, #d5c5ff 0%, #8a79ee 20%, #4d4cae 48%, #18264d 78%, #0b1020 100%)
+                : @radial-gradient(circle 128px at 68px 54px, #f4dfff 0%, #b6a0ff 17%, #7567f0 38%, #3d5cae 66%, #111a36 100%);
+            border-width: 1px;
+            border-color: #d6c9ff66;
+        }
+
+        // Soft reflection on the sphere
+        Rectangle {
+            x: (parent.width - 116px) / 2 - 26px;
+            y: 190px;
+            width: 82px;
+            height: 34px;
+            border-radius: 28px;
+            background: @linear-gradient(100deg, #ffffff00 0%, #ffffff80 48%, #ffffff00 100%);
+        }
+
+        Rectangle {
+            x: (parent.width - 54px) / 2 + 30px;
+            y: 280px;
+            width: 24px;
+            height: 52px;
+            border-radius: 16px;
+            background: @linear-gradient(180deg, #a4c7ff00 0%, #a6c5ff35 50%, #a4c7ff00 100%);
+        }
+
+        Text {
+            x: 0px;
+            y: 393px;
+            width: parent.width;
+            height: 20px;
+            text: root.paused ? "PAUSED" : "READY FOR AUDIO";
+            color: #9aa5cb;
+            font-size: 10px;
+            letter-spacing: 2px;
+            horizontal-alignment: center;
+        }
+
+        // Caption panel
+        Rectangle {
+            x: 24px;
+            y: 432px;
+            width: parent.width - 48px;
+            height: 204px;
+            border-radius: 20px;
+            background: #070b17d9;
+            border-width: 1px;
+            border-color: #aebcff20;
+
+            Text {
+                x: 18px;
+                y: 15px;
+                width: parent.width - 36px;
+                height: 18px;
+                text: "زیرنویس فارسی";
+                color: #aeb9e5;
+                font-size: 11px;
+                font-weight: 600;
+                horizontal-alignment: right;
+            }
+
+            Text {
+                x: 18px;
+                y: 47px;
+                width: parent.width - 36px;
+                height: 66px;
+                text: "اینجا متن گفتار به‌صورت زنده به فارسی نمایش داده می‌شود.";
+                color: #f4f5ff;
+                font-size: 19px;
+                font-weight: 600;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+
+            Rectangle {
+                x: 18px;
+                y: 124px;
+                width: parent.width - 36px;
+                height: 1px;
+                background: #ffffff16;
+            }
+
+            Text {
+                x: 18px;
+                y: 138px;
+                width: parent.width - 36px;
+                height: 16px;
+                text: "ENGLISH SOURCE";
+                color: #7984a8;
+                font-size: 9px;
+                letter-spacing: 1.1px;
+            }
+
+            Text {
+                x: 18px;
+                y: 158px;
+                width: parent.width - 36px;
+                height: 26px;
+                text: "Your live Persian subtitles will appear here.";
+                color: #a6aec8;
+                font-size: 11px;
+                visible: root.show-source;
+                overflow: elide;
+            }
+        }
+
+        // Footer actions
+        Text {
+            x: 24px;
+            y: 654px;
+            text: "DEMO BUILD  •  AUDIO INPUT NOT CONNECTED";
+            color: #65708f;
+            font-size: 9px;
+            letter-spacing: 0.7px;
+        }
+
+        Text {
+            x: parent.width - 134px;
+            y: 650px;
+            width: 104px;
+            height: 22px;
+            text: root.show-source ? "پنهان‌کردن انگلیسی" : "نمایش متن انگلیسی";
+            color: #aab4dd;
+            font-size: 10px;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+
+        TouchArea {
+            x: parent.width - 148px;
+            y: 646px;
+            width: 128px;
+            height: 28px;
+            clicked => { root.show-source = !root.show-source; }
+        }
+    }
+}
