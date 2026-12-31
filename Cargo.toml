@@ -1,0 +1,18 @@
+[package]
+name = "persian-live-caption"
+version = "0.1.0"
+edition = "2024"
+description = "Lightweight local English-to-Persian live captions for Windows"
+license = "Apache-2.0"
+build = "build.rs"
+
+[dependencies]
+slint = "1.19"
+
+[build-dependencies]
+slint-build = "1.19"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
