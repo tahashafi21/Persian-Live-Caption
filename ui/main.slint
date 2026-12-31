@@ -20,7 +20,6 @@ export component MainWindow inherits Window {
     in-out property <string> status-label: "برای شروع، دکمه‌ی زیر را بزنید.";
 
     callback start-stop-requested();
-    callback close-requested();
 
     Rectangle {
         x: 8px;
@@ -74,7 +73,6 @@ export component MainWindow inherits Window {
 
             TouchArea {
                 clicked => {
-                    root.close-requested();
                     root.close();
                 }
             }
