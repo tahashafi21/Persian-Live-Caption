@@ -39,3 +39,11 @@ jobs:
 
       - name: Build application
         run: cargo build --release
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: persian-live-caption-windows-x64
+          path: target/release/persian-live-caption.exe
+          if-no-files-found: error
+          retention-days: 14
