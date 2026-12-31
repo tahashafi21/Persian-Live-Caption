@@ -13,8 +13,11 @@ export component MainWindow inherits Window {
     default-font-family: "Segoe UI";
     default-font-size: 14px;
 
-    property <bool> paused: false;
-    property <bool> show-source: true;
+    in-out property <bool> paused: false;
+    in-out property <bool> show-source: true;
+    in-out property <string> translated-caption: "اینجا متن گفتار به‌صورت زنده به فارسی نمایش داده می‌شود.";
+    in-out property <string> source-caption: "Your live Persian subtitles will appear here.";
+    in-out property <string> status-label: "نمونه‌ی اولیه آماده است";
 
     Rectangle {
         x: 8px;
@@ -224,7 +227,7 @@ export component MainWindow inherits Window {
                 y: 47px;
                 width: parent.width - 36px;
                 height: 66px;
-                text: "اینجا متن گفتار به‌صورت زنده به فارسی نمایش داده می‌شود.";
+                text: root.translated-caption;
                 color: #f4f5ff;
                 font-size: 19px;
                 font-weight: 600;
@@ -257,7 +260,7 @@ export component MainWindow inherits Window {
                 y: 158px;
                 width: parent.width - 36px;
                 height: 26px;
-                text: "Your live Persian subtitles will appear here.";
+                text: root.source-caption;
                 color: #a6aec8;
                 font-size: 11px;
                 visible: root.show-source;
@@ -293,6 +296,14 @@ export component MainWindow inherits Window {
             width: 128px;
             height: 28px;
             clicked => { root.show-source = !root.show-source; }
+        }
+
+        // Drag the frameless window from the header area.
+        WindowMoveArea {
+            x: 20px;
+            y: 12px;
+            width: parent.width - 136px;
+            height: 66px;
         }
     }
 }
