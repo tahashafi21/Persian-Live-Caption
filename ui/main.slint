@@ -30,9 +30,18 @@ export component MainWindow inherits Window {
         background: @linear-gradient(145deg, #14192cf5 0%, #0b1020f7 48%, #080b16f8 100%);
 
         // Header
+        Image {
+            x: 26px;
+            y: 19px;
+            width: 46px;
+            height: 46px;
+            source: @image-url("../assets/persian-live-caption.svg");
+            image-fit: contain;
+        }
+
         Text {
-            x: 28px;
-            y: 24px;
+            x: 82px;
+            y: 25px;
             text: "PERSIAN LIVE CAPTION";
             color: #e9eaff;
             font-size: 13px;
@@ -41,8 +50,8 @@ export component MainWindow inherits Window {
         }
 
         Text {
-            x: 28px;
-            y: 45px;
+            x: 82px;
+            y: 47px;
             text: "LOCAL • ENGLISH TO FARSI";
             color: #8993b4;
             font-size: 10px;
