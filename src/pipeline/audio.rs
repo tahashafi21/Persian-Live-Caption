@@ -13,7 +13,8 @@ pub fn capture_loop(
     sender: Sender<std::result::Result<Vec<f32>, String>>,
 ) -> Result<()> {
     // WASAPI uses COM. Each capture thread must initialize its own apartment.
-    windows_core::init_mta().context("Could not initialize Windows audio COM services")?;
+    let _com_initialized =
+        windows_core::init_mta().context("Could not initialize Windows audio COM services")?;
 
     // Open the default render endpoint and initialize it as a loopback capture stream.
     let mut audio_client = AudioClient::new_default_device_client(Direction::Render)
