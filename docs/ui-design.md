@@ -22,7 +22,7 @@ A compact, always-on-top Windows overlay that feels like a calm, ambient AI assi
    - English source text: smaller, muted, optional/collapsible.
    - Persian translation: larger, high-contrast, right-aligned, RTL.
    - Keep recent lines visible with a clear current-line emphasis.
-4. **Footer:** subtle microphone/audio activity indicator and optional clear/export action.
+4. **Footer:** subtle system-audio activity indicator and optional clear/export action.
 
 ## Sphere states
 
@@ -43,9 +43,10 @@ Animation must be restrained and must never reduce caption readability or consum
 - Keep the translated Persian line visually dominant; English is secondary.
 - The overlay should remain usable over bright and dark applications.
 
-## Implementation notes
+## Rust implementation direction
 
-- Build the overlay with PySide6 using a frameless, translucent top-level window.
-- Keep the sphere renderer isolated from caption rendering so the visual effect can be simplified or disabled on low-power systems.
-- Start with a static sphere placeholder and functional caption panel. Add animation only after audio capture, ASR, and translation work reliably.
+- Build the native application and UI in Rust, with Slint as the first UI framework to prototype.
+- Validate Windows transparency, always-on-top behavior, input passthrough, and Persian RTL shaping before designing the full screen.
+- Keep sphere rendering isolated from caption rendering so the visual effect can be simplified or disabled on low-power systems.
+- Start with a static sphere placeholder and a functional caption panel. Add animation only after audio capture, ASR, and translation work reliably.
 - Do not bundle copyrighted Dribbble artwork. Create original sphere artwork / shader treatment or use a properly licensed asset.
