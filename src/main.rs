@@ -42,6 +42,7 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Err(error) =
                 pipeline::start(Arc::clone(&stop), Arc::clone(&running), weak.clone())
             {
+                stop.store(true, Ordering::Relaxed);
                 running.store(false, Ordering::Relaxed);
                 if let Some(window) = weak.upgrade() {
                     window.set_running(false);
@@ -51,10 +52,11 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     });
 
-    window.on_close_requested({
+    window.window().on_close_requested({
         let stop = Arc::clone(&stop);
         move || {
             stop.store(true, Ordering::Relaxed);
+            slint::CloseRequestResponse::HideWindow
         }
     });
 

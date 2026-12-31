@@ -9,7 +9,7 @@ use std::thread;
 use std::time::Duration;
 
 const OLLAMA_BASE_URL: &str = "http://127.0.0.1:11434";
-const TRANSLATION_MODEL: &str = "qwen2.5:0.5b";
+const TRANSLATION_MODEL: &str = "qwen2.5:1.5b";
 
 pub struct Translator {
     client: Client,
@@ -88,7 +88,7 @@ impl Translator {
         }
 
         if !model_is_installed(&client)? {
-            status("بار اول است: در حال دریافت مدل ترجمه‌ی Qwen 0.5B...");
+            status("بار اول است: در حال دریافت مدل ترجمه‌ی Qwen 1.5B (حدود ۱ گیگابایت)...");
             let mut command = ollama_command();
             command
                 .args(["pull", TRANSLATION_MODEL])
@@ -103,7 +103,7 @@ impl Translator {
             loop {
                 if stop.load(Ordering::Relaxed) {
                     let _ = pull.kill();
-                    bail!("دریافت مدل ترجمه متوقف شد. دفعه‌ی بعد می‌توانی دوباره ادامه بدهی.");
+                    bail!("دریافت مدل ترجمه متوقف شد. دفعه‌ی بعد می‌توانی دوباره تلاش کنی.");
                 }
 
                 if let Some(exit) = pull.try_wait()? {

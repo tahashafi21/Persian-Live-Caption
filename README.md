@@ -1,55 +1,88 @@
 # Persian Live Caption
 
-Real-time, fully local English-to-Persian captions for Windows.
+A local-first Windows desktop app for English system-audio captions with Persian translation.
 
-Persian Live Caption is an experimental desktop application that listens to system audio, recognizes spoken English, translates it into Persian, and displays the result in a configurable always-on-top subtitle overlay.
+The app captures the default Windows playback device, recognizes English speech locally, translates each recognized segment locally, and displays the Persian result in a frameless, always-on-top overlay.
 
-> **Project status:** Planning / early development. No working application or packaged release is available yet.
+> **Status:** Runnable prototype under active testing. The audio/ASR/translation path is connected in code, but end-to-end operation still needs verification on a real Windows desktop with an audio device and the required model downloads.
 
-## Goals
+## Current pipeline
 
-- Capture Windows playback audio without recording through a microphone.
-- Recognize English speech locally, with a streaming-first ASR engine.
-- Translate recognized text from English to Persian on-device.
-- Display readable Persian captions in a transparent, always-on-top overlay.
-- Keep audio and transcription processing local; no cloud speech or translation API.
-- Allow users to save generated captions as SRT or TXT.
+`WASAPI loopback → 5-second audio chunks → Whisper tiny.en Q5_1 → Qwen2.5 1.5B via local Ollama → Persian overlay + SRT/TXT export`
 
-## Planned pipeline
+The first prototype processes fixed five-second windows. It is not yet token-streaming: captions normally appear after a window has been captured and processed. The small ASR and translation models are a compromise for local resource use; recognition and Persian translation quality must be tested with real dialogue.
 
-`Windows WASAPI loopback → voice activity detection → streaming ASR → local English-to-Persian translation → subtitle overlay`
+## Requirements
 
-## Planned technology
+- Windows 10 version 1607 or later.
+- 64-bit Windows.
+- Microsoft Visual C++ Build Tools (only needed to compile from source).
+- LLVM/Clang and CMake (only needed to compile the Whisper native engine from source).
+- [Ollama for Windows](https://ollama.com/download/windows), required for local translation.
 
-| Component | Direction / candidate |
-| --- | --- |
-| Application and UI | Rust + Slint (initial choice; validate transparent always-on-top support on Windows) |
-| Windows audio capture | WASAPI via Windows APIs / Rust bindings |
-| Speech recognition | TinyASR (evaluation candidate); compare with Faster-Whisper |
-| Voice activity detection | Silero VAD (evaluation candidate) |
-| Inference integration | Native Rust where practical; otherwise a local inference runtime behind a small adapter |
-| Translation | A compact local model with English-to-Persian support |
-| Subtitle output | SRT / TXT |
+## First run
 
-Rust is selected for the application shell, audio pipeline, and orchestration to keep the native app lean and reduce runtime overhead. This does **not** automatically make the AI models smaller or faster: model size, inference runtime, RAM use, and latency must be benchmarked separately. UI framework and Windows overlay capabilities will be validated in a small prototype before committing to the full implementation.
+1. Install Ollama for Windows.
+2. Download or build the application.
+3. Start the app and press **شروع زیرنویس زنده**.
+4. On first use, the app starts the local Ollama service if necessary, downloads `qwen2.5:1.5b` (about 986 MB), and downloads the Whisper English model (about 32 MB).
+5. Play English audio through the default Windows playback device. Persian captions should appear after each processed audio window.
 
-## Initial milestones
+Ollama and both model files are kept on the device. After setup, inference uses the local Ollama API at `127.0.0.1:11434`; audio and recognized text are not uploaded by this app. Internet access is needed for the first model downloads.
 
-1. **Rust desktop shell** — create a minimal Windows app and validate transparent, always-on-top overlay behavior.
-2. **Audio proof of concept** — capture system playback through WASAPI and expose audio chunks.
-3. **ASR benchmark** — evaluate TinyASR and a suitable alternative on real English dialogue; measure latency and memory.
-4. **Translation benchmark** — select an offline model that produces natural Persian.
-5. **Live pipeline** — connect audio, ASR, and translation with sentence buffering.
-6. **Overlay UI** — add the sphere-inspired visual, readable Persian captions, controls, and appearance settings.
-7. **Export and packaging** — SRT/TXT export and a Windows build.
+The translation model is an experimental compact model. If Persian output quality is not good enough, a larger model can be evaluated later.
 
-## Development
+## Build from source
 
-The repository is currently being scaffolded. Setup instructions will be added once the first runnable Rust prototype and its dependency versions are established.
+Install Rust stable, Visual Studio Build Tools with the C++ workload, LLVM, and CMake.
 
-## Privacy
+```powershell
+git clone https://github.com/tahashafi21/Persian-Live-Caption.git
+cd Persian-Live-Caption
+cargo run
+```
 
-The intended design is local-first: audio is processed on the user's device and is not uploaded to a remote service. Model downloads may require an internet connection during initial setup.
+Build an optimized Windows executable:
+
+```powershell
+cargo build --release
+```
+
+The executable is written to `target\release\persian-live-caption.exe`.
+
+## Overlay
+
+- Frameless and transparent window.
+- Always on top.
+- Drag from the header to move the window.
+- Start/stop system-audio captioning.
+- Show or hide the English source line.
+- Persian text is right-aligned; English source text is secondary.
+
+## Exported captions
+
+Each run creates a fresh pair of files in the application's user data folder:
+
+- `captions\captions.txt`
+- `captions\captions.srt`
+
+On Windows this is under the current user's application data directory, normally within `%APPDATA%\Neverest\PersianLiveCaption`.
+
+## Models
+
+- Speech recognition: Whisper tiny.en, Q5_1 quantization, using whisper.cpp through `whisper-rs`.
+- Translation: Qwen2.5 1.5B Q4_K_M through Ollama.
+- Audio capture: Windows WASAPI loopback in shared mode.
+
+The application currently uses CPU inference for Whisper. It does not claim or require NPU acceleration.
+
+## Known limitations
+
+- Five-second non-overlapping audio windows add latency and can split a sentence at a window boundary.
+- No advanced VAD is connected yet; the current silence filter is a simple RMS threshold.
+- Translation quality and latency have not yet been benchmarked on different accents, games, and video sources.
+- The overlay has basic controls but no settings panel, tray icon, or click-through mode yet.
+- The app currently exports one fresh TXT/SRT pair per run, replacing the previous pair.
 
 ## License
 

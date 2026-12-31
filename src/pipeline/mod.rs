@@ -23,12 +23,14 @@ pub fn start(
         .spawn(move || {
             let result = run_pipeline(&stop, weak_window.clone());
 
+            // Ensure WASAPI capture leaves its loop even when ASR or translation fails.
+            stop.store(true, Ordering::Relaxed);
             running.store(false, Ordering::Relaxed);
             post_running(&weak_window, false);
 
             match result {
                 Ok(()) => post_status(&weak_window, "زیرنویس متوقف شد."),
-                Err(error) if stop.load(Ordering::Relaxed) => {
+                Err(_error) if stop.load(Ordering::Relaxed) => {
                     post_status(&weak_window, "زیرنویس متوقف شد.")
                 }
                 Err(error) => post_status(&weak_window, &format!("خطا: {error:#}")),
@@ -51,7 +53,7 @@ fn run_pipeline(stop: &Arc<AtomicBool>, weak: slint::Weak<MainWindow>) -> Result
     }
 
     status("در حال بررسی مدل تشخیص گفتار...");
-    let model_path = models::ensure_whisper_model(&status)?;
+    let model_path = models::ensure_whisper_model(stop, &status)?;
     let whisper = asr::load_model(&model_path)?;
 
     if stop.load(Ordering::Relaxed) {
@@ -114,12 +116,7 @@ fn run_pipeline(stop: &Arc<AtomicBool>, weak: slint::Weak<MainWindow>) -> Result
         status("در حال ترجمه‌ی محلی به فارسی...");
         let persian = translator.translate(english)?;
 
-        transcript.append(
-            chunk_start_ms,
-            elapsed_ms,
-            english,
-            &persian,
-        )?;
+        transcript.append(chunk_start_ms, elapsed_ms, english, &persian)?;
         post_captions(&weak, english, &persian);
         status("در حال گوش‌دادن به صدای خروجی ویندوز...");
     }

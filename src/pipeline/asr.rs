@@ -20,11 +20,14 @@ pub fn transcribe(context: &WhisperContext, samples: &[f32]) -> Result<String> {
 
     let mut params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
     params.set_language(Some("en"));
+    params.set_n_threads(4);
     params.set_print_special(false);
     params.set_print_progress(false);
     params.set_print_realtime(false);
     params.set_print_timestamps(false);
+    params.set_no_timestamps(true);
     params.set_no_context(true);
+    params.set_single_segment(true);
 
     state
         .full(params, samples)

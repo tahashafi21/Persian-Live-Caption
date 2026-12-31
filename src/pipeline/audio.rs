@@ -12,6 +12,7 @@ pub fn capture_loop(
     stop: Arc<AtomicBool>,
     sender: Sender<std::result::Result<Vec<f32>, String>>,
 ) -> Result<()> {
+    // WASAPI uses COM. Each capture thread must initialize its own apartment.
     windows_core::init_mta().context("Could not initialize Windows audio COM services")?;
 
     // Open the default render endpoint and initialize it as a loopback capture stream.
@@ -19,7 +20,8 @@ pub fn capture_loop(
         .join()
         .context("Could not open the default Windows playback device")?;
 
-    let desired_format = WaveFormat::new(32, 32, &SampleType::Float, SAMPLE_RATE as u32, 1, None);
+    let desired_format =
+        WaveFormat::new(32, 32, SampleType::Float, SAMPLE_RATE, 1, None);
     let (default_period, _) = audio_client
         .get_device_period()
         .context("Could not query the playback device period")?;
@@ -47,6 +49,7 @@ pub fn capture_loop(
     let mut samples = Vec::with_capacity(SAMPLES_PER_CHUNK * 2);
 
     while !stop.load(Ordering::Relaxed) {
+        // Audio events normally wake this thread as soon as a new packet is ready.
         if event.wait_for_event(500).is_err() {
             continue;
         }
@@ -83,6 +86,7 @@ pub fn capture_loop(
             while samples.len() >= SAMPLES_PER_CHUNK {
                 let remainder = samples.split_off(SAMPLES_PER_CHUNK);
                 let chunk = std::mem::replace(&mut samples, remainder);
+
                 if sender.send(Ok(chunk)).is_err() {
                     audio_client.stop_stream().ok();
                     return Ok(());
@@ -95,6 +99,7 @@ pub fn capture_loop(
         .stop_stream()
         .context("Could not stop WASAPI loopback capture")?;
 
+    // Send the final partial chunk only if it is long enough for Whisper.
     if samples.len() >= SAMPLE_RATE {
         let _ = sender.send(Ok(samples));
     }
