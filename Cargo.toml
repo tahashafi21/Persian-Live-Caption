@@ -1,13 +1,21 @@
 [package]
 name = "persian-live-caption"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "Lightweight local English-to-Persian live captions for Windows"
+description = "Local English-to-Persian live captions for Windows"
 license = "Apache-2.0"
 build = "build.rs"
 
 [dependencies]
+anyhow = "1"
+directories = "6"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 slint = "1.19"
+wasapi = "0.29"
+whisper-rs = "0.16"
+windows-core = "0.101"
 
 [build-dependencies]
 slint-build = "1.19"
