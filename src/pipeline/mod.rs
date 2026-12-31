@@ -23,14 +23,16 @@ pub fn start(
         .spawn(move || {
             let result = run_pipeline(&stop, weak_window.clone());
 
-            // Ensure WASAPI capture leaves its loop even when ASR or translation fails.
+            // Remember whether the user requested a stop before forcing the capture thread
+            // to leave, so genuine pipeline errors are not mistaken for user cancellation.
+            let user_stopped = stop.load(Ordering::Relaxed);
             stop.store(true, Ordering::Relaxed);
             running.store(false, Ordering::Relaxed);
             post_running(&weak_window, false);
 
             match result {
                 Ok(()) => post_status(&weak_window, "زیرنویس متوقف شد."),
-                Err(_error) if stop.load(Ordering::Relaxed) => {
+                Err(_error) if user_stopped => {
                     post_status(&weak_window, "زیرنویس متوقف شد.")
                 }
                 Err(error) => post_status(&weak_window, &format!("خطا: {error:#}")),
