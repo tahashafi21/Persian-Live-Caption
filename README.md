@@ -17,33 +17,35 @@ Persian Live Caption is an experimental desktop application that listens to syst
 
 ## Planned pipeline
 
-`Windows audio loopback → voice activity detection → streaming ASR → local English-to-Persian translation → subtitle overlay`
+`Windows WASAPI loopback → voice activity detection → streaming ASR → local English-to-Persian translation → subtitle overlay`
 
 ## Planned technology
 
-| Component | Candidate |
+| Component | Direction / candidate |
 | --- | --- |
-| Desktop UI | Python + PySide6 |
-| Windows audio capture | WASAPI loopback |
-| Speech recognition | TinyASR (evaluation candidate) |
+| Application and UI | Rust + Slint (initial choice; validate transparent always-on-top support on Windows) |
+| Windows audio capture | WASAPI via Windows APIs / Rust bindings |
+| Speech recognition | TinyASR (evaluation candidate); compare with Faster-Whisper |
 | Voice activity detection | Silero VAD (evaluation candidate) |
+| Inference integration | Native Rust where practical; otherwise a local inference runtime behind a small adapter |
 | Translation | A compact local model with English-to-Persian support |
 | Subtitle output | SRT / TXT |
 
-Technology choices are provisional and will be validated with real-time latency, accuracy, memory use, and licensing tests before being finalized.
+Rust is selected for the application shell, audio pipeline, and orchestration to keep the native app lean and reduce runtime overhead. This does **not** automatically make the AI models smaller or faster: model size, inference runtime, RAM use, and latency must be benchmarked separately. UI framework and Windows overlay capabilities will be validated in a small prototype before committing to the full implementation.
 
 ## Initial milestones
 
-1. **Audio proof of concept** — capture system playback and expose audio chunks.
-2. **ASR benchmark** — evaluate TinyASR on real English dialogue and measure latency.
-3. **Translation benchmark** — select an offline model that produces natural Persian.
-4. **Live pipeline** — connect audio, ASR, and translation with sentence buffering.
-5. **Overlay UI** — add subtitle display, controls, and appearance settings.
-6. **Export and packaging** — SRT/TXT export and a Windows build.
+1. **Rust desktop shell** — create a minimal Windows app and validate transparent, always-on-top overlay behavior.
+2. **Audio proof of concept** — capture system playback through WASAPI and expose audio chunks.
+3. **ASR benchmark** — evaluate TinyASR and a suitable alternative on real English dialogue; measure latency and memory.
+4. **Translation benchmark** — select an offline model that produces natural Persian.
+5. **Live pipeline** — connect audio, ASR, and translation with sentence buffering.
+6. **Overlay UI** — add the sphere-inspired visual, readable Persian captions, controls, and appearance settings.
+7. **Export and packaging** — SRT/TXT export and a Windows build.
 
 ## Development
 
-The repository is currently being scaffolded. Setup instructions will be added once the first runnable prototype and its dependency versions are established.
+The repository is currently being scaffolded. Setup instructions will be added once the first runnable Rust prototype and its dependency versions are established.
 
 ## Privacy
 
